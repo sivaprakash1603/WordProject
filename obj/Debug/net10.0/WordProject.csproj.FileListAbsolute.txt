@@ -1,0 +1,14 @@
+/Users/sivaprakashs/Documents/WordGame/WordProject/obj/Debug/net10.0/WordProject.GeneratedMSBuildEditorConfig.editorconfig
+/Users/sivaprakashs/Documents/WordGame/WordProject/obj/Debug/net10.0/WordProject.AssemblyInfoInputs.cache
+/Users/sivaprakashs/Documents/WordGame/WordProject/obj/Debug/net10.0/WordProject.AssemblyInfo.cs
+/Users/sivaprakashs/Documents/WordGame/WordProject/obj/Debug/net10.0/WordProject.csproj.CoreCompileInputs.cache
+/Users/sivaprakashs/Documents/WordGame/WordProject/bin/Debug/net10.0/WordProject
+/Users/sivaprakashs/Documents/WordGame/WordProject/bin/Debug/net10.0/WordProject.deps.json
+/Users/sivaprakashs/Documents/WordGame/WordProject/bin/Debug/net10.0/WordProject.runtimeconfig.json
+/Users/sivaprakashs/Documents/WordGame/WordProject/bin/Debug/net10.0/WordProject.dll
+/Users/sivaprakashs/Documents/WordGame/WordProject/bin/Debug/net10.0/WordProject.pdb
+/Users/sivaprakashs/Documents/WordGame/WordProject/obj/Debug/net10.0/WordProject.dll
+/Users/sivaprakashs/Documents/WordGame/WordProject/obj/Debug/net10.0/refint/WordProject.dll
+/Users/sivaprakashs/Documents/WordGame/WordProject/obj/Debug/net10.0/WordProject.pdb
+/Users/sivaprakashs/Documents/WordGame/WordProject/obj/Debug/net10.0/WordProject.genruntimeconfig.cache
+/Users/sivaprakashs/Documents/WordGame/WordProject/obj/Debug/net10.0/ref/WordProject.dll
