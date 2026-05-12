@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("WordProject")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8a42c875b2e3a8b60be1b3ae1e81de9a34e824af")]
 [assembly: System.Reflection.AssemblyProductAttribute("WordProject")]
 [assembly: System.Reflection.AssemblyTitleAttribute("WordProject")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

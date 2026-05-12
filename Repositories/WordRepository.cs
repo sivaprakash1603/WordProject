@@ -1,96 +1,141 @@
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
+using Npgsql;
+using WordProject.Data;
 using WordProject.Models;
 
 namespace WordProject.Repositories
 {
-    internal class WordRepository : RepositoryBase<Word, int>
+    internal class WordRepository
     {
-        public WordRepository()
-            : base(new List<Word>
-            {
-                // Easy (5)
-                new Word(1, "Apple", "A sweet, crisp fruit commonly eaten fresh.", "Easy"),
-                new Word(2, "Table", "A piece of furniture with a flat top and legs.", "Easy"),
-                new Word(3, "River", "A large natural stream of water flowing to the sea.", "Easy"),
-                new Word(4, "Cloud", "A visible mass of condensed water vapor in the sky.", "Easy"),
-                new Word(5, "Bread", "A staple food made from flour, water, and yeast.", "Easy"),
+        private readonly DatabaseConnection _dbConnection;
 
-                // Medium (5)
-                new Word(6, "Light", "Visible radiant energy that makes sight possible.", "Medium"),
-                new Word(7, "Phone", "A device used for voice or data communication.", "Medium"),
-                new Word(8, "Stone", "A small piece of rock or a unit of building material.", "Medium"),
-                new Word(9, "Piano", "A large musical keyboard instrument.", "Medium"),
-                new Word(10, "Metal", "A solid material that is typically hard and shiny.", "Medium"),
-
-                // Difficult (5)
-                new Word(11, "Fjord", "A narrow inlet of the sea between steep cliffs.", "Difficult"),
-                new Word(12, "Crypt", "An underground room or vault beneath a church.", "Difficult"),
-                new Word(13, "Nymph", "A mythological spirit of nature often in the form of a young woman.", "Difficult"),
-                new Word(14, "Glyph", "A symbolic figure or character carved or inscribed.", "Difficult"),
-                new Word(15, "Joust", "To engage in combat on horseback with lances.", "Difficult")
-            })
+        public WordRepository(DatabaseConnection dbConnection)
         {
+            _dbConnection = dbConnection;
         }
 
-        public List<Word> GetAllWords()
+        public Word? GetRandomWord(string difficulty)
         {
-            return GetAll();
-        }
-
-        public override Word? GetById(int id)
-        {
-            foreach (Word word in Items)
+            using (var connection = _dbConnection.GetConnection())
             {
-                if (word.Id == id)
+                try
                 {
-                    return word;
+                    connection.Open();
+                    string query = @"
+                        SELECT id, text, clue, difficulty 
+                        FROM words 
+                        WHERE difficulty = @difficulty 
+                        ORDER BY RANDOM() 
+                        LIMIT 1;";
+
+                    using (var command = new NpgsqlCommand(query, connection))
+                    {
+                        command.Parameters.AddWithValue("@difficulty", difficulty);
+                        using (var reader = command.ExecuteReader())
+                        {
+                            if (reader.Read())
+                            {
+                                return new Word(
+                                    (int)reader["id"],
+                                    (string)reader["text"],
+                                    (string)reader["clue"],
+                                    (string)reader["difficulty"]
+                                );
+                            }
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error retrieving word: {ex.Message}");
+                }
+                finally
+                {
+                    connection.Close();
                 }
             }
 
             return null;
         }
 
-        public override bool Remove(int id)
+        public List<Word> GetAllWords()
         {
-            for (int index = 0; index < Items.Count; index++)
+            var words = new List<Word>();
+
+            using (var connection = _dbConnection.GetConnection())
             {
-                if (Items[index].Id == id)
+                try
                 {
-                    Items.RemoveAt(index);
-                    return true;
+                    connection.Open();
+                    string query = "SELECT id, text, clue, difficulty FROM words;";
+
+                    using (var command = new NpgsqlCommand(query, connection))
+                    {
+                        using (var reader = command.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                words.Add(new Word(
+                                    (int)reader["id"],
+                                    (string)reader["text"],
+                                    (string)reader["clue"],
+                                    (string)reader["difficulty"]
+                                ));
+                            }
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error retrieving words: {ex.Message}");
+                }
+                finally
+                {
+                    connection.Close();
                 }
             }
 
-            return false;
+            return words;
         }
 
         public Word? GetWordById(int id)
         {
-            return GetById(id);
-        }
-
-        public Word? GetRandomWord(string difficulty)
-        {
-            List<Word> filteredWords = new List<Word>();
-
-            foreach (Word word in Items)
+            using (var connection = _dbConnection.GetConnection())
             {
-                if (word.Difficulty.Equals(difficulty, StringComparison.OrdinalIgnoreCase))
+                try
                 {
-                    filteredWords.Add(word);
+                    connection.Open();
+                    string query = "SELECT id, text, clue, difficulty FROM words WHERE id = @id;";
+
+                    using (var command = new NpgsqlCommand(query, connection))
+                    {
+                        command.Parameters.AddWithValue("@id", id);
+                        using (var reader = command.ExecuteReader())
+                        {
+                            if (reader.Read())
+                            {
+                                return new Word(
+                                    (int)reader["id"],
+                                    (string)reader["text"],
+                                    (string)reader["clue"],
+                                    (string)reader["difficulty"]
+                                );
+                            }
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error retrieving word by id: {ex.Message}");
+                }
+                finally
+                {
+                    connection.Close();
                 }
             }
 
-            if (filteredWords.Count == 0)
-            {
-                return null;
-            }
-
-            Random rand = new Random();
-            int index = rand.Next(filteredWords.Count);
-            return filteredWords[index];
+            return null;
         }
     }
 }

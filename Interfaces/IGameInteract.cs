@@ -6,7 +6,7 @@ namespace WordProject.Interfaces
 {
     internal interface IGameInteract
     {
-        public void StartGame();
+        public void StartGame(int userId);
         public void EndGame();
         public void DisplayClue(string clue);
         public void DisplayMessage(string message);

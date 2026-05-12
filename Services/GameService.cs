@@ -1,8 +1,10 @@
 using System;
+using WordProject.Data;
 using WordProject.Enums;
 using WordProject.Exceptions;
 using WordProject.Interfaces;
 using WordProject.Models;
+using WordProject.Repositories;
 
 namespace WordProject.Services
 {
@@ -11,20 +13,26 @@ namespace WordProject.Services
         private readonly WordProvider _wordProvider;
         private readonly GuessValidator _guessValidator;
         private readonly FeedbackGenerator _feedbackGenerator;
+        private readonly GameResultRepository _gameResultRepository;
         private Game? _currentGame;
+        private int _currentUserId;
 
-        public GameService()
+        public GameService(DatabaseConnection dbConnection)
         {
-            _wordProvider = new WordProvider();
+            _wordProvider = new WordProvider(dbConnection);
             _guessValidator = new GuessValidator();
             _feedbackGenerator = new FeedbackGenerator();
+            _gameResultRepository = new GameResultRepository(dbConnection);
+            _currentUserId = 0;
         }
 
-        public void StartGame()
+        public void StartGame(int userId)
         {
+            _currentUserId = userId;
             bool playAgain;
 
             DisplayRules();
+            DisplayUserStats();
 
             do
             {
@@ -42,7 +50,7 @@ namespace WordProject.Services
                 }
 
                 _currentGame = new Game(1, word);
-                PlayCurrentRound();
+                PlayCurrentRound(word.Id, difficulty);
                 playAgain = PromptReplay();
             } while (playAgain);
 
@@ -58,6 +66,22 @@ namespace WordProject.Services
             Console.WriteLine("X = Letter not present in the word");
             Console.WriteLine();
             Console.ResetColor();
+        }
+
+        private void DisplayUserStats()
+        {
+            int totalScore = _gameResultRepository.GetTotalScoreByUser(_currentUserId);
+            var gameResults = _gameResultRepository.GetUserGameResults(_currentUserId);
+            
+            Console.ForegroundColor = ConsoleColor.Magenta;
+            Console.WriteLine($"--- Your Statistics ---");
+            Console.WriteLine($"Total Score: {totalScore}");
+            Console.WriteLine($"Games Played: {gameResults.Count}");
+            
+            int winsCount = gameResults.FindAll(gr => gr.Won).Count;
+            Console.WriteLine($"Games Won: {winsCount}");
+            Console.ResetColor();
+            Console.WriteLine();
         }
 
         private Difficulty PromptDifficulty()
@@ -83,7 +107,7 @@ namespace WordProject.Services
             }
         }
 
-        private void PlayCurrentRound()
+        private void PlayCurrentRound(int wordId, Difficulty difficulty)
         {
             if (_currentGame?.CurrentWord == null)
             {
@@ -91,6 +115,7 @@ namespace WordProject.Services
             }
 
             string secretWord = _currentGame.CurrentWord.Text.ToUpperInvariant();
+            bool gameWon = false;
 
             DisplayMessage($"Game started! Your word has {secretWord.Length} letters.");
             DisplayClue(_currentGame.CurrentWord.Clue);
@@ -127,13 +152,42 @@ namespace WordProject.Services
                     Console.ForegroundColor = ConsoleColor.Green;
                     Console.WriteLine($"You guessed it! Score: {_currentGame.Score}");
                     Console.ResetColor();
-                    return;
+                    gameWon = true;
+                    break;
                 }
             }
 
-            Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine($"Out of attempts. The word was {secretWord}.");
-            Console.ResetColor();
+            if (!gameWon)
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine($"Out of attempts. The word was {secretWord}.");
+                Console.ResetColor();
+            }
+
+            // Save game result to database
+            SaveGameResult(wordId, difficulty, gameWon);
+        }
+
+        private void SaveGameResult(int wordId, Difficulty difficulty, bool won)
+        {
+            if (_currentGame == null) return;
+
+            var gameResult = new GameResult(
+                _currentUserId,
+                wordId,
+                _currentGame.CurrentWord?.Text ?? "Unknown",
+                difficulty.ToString(),
+                _currentGame.Attempts,
+                _currentGame.Score,
+                won
+            );
+
+            if (_gameResultRepository.SaveGameResult(gameResult))
+            {
+                Console.ForegroundColor = ConsoleColor.Yellow;
+                Console.WriteLine("Game result saved.");
+                Console.ResetColor();
+            }
         }
 
         private bool PromptReplay()

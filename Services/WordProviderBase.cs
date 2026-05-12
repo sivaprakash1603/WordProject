@@ -1,3 +1,4 @@
+using WordProject.Data;
 using WordProject.Enums;
 using WordProject.Models;
 using WordProject.Repositories;
@@ -8,9 +9,9 @@ namespace WordProject.Services
     {
         protected readonly WordRepository WordRepository;
 
-        protected WordProviderBase()
+        protected WordProviderBase(DatabaseConnection dbConnection)
         {
-            WordRepository = new WordRepository();
+            WordRepository = new WordRepository(dbConnection);
         }
 
         public abstract Word? GetRandomWord(Difficulty difficulty);

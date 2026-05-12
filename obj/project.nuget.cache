@@ -1,8 +1,25 @@
 {
   "version": 2,
-  "dgSpecHash": "hLxhWqnZXtM=",
+  "dgSpecHash": "A4At6Sbd4r4=",
   "success": true,
   "projectFilePath": "/Users/sivaprakashs/Documents/WordGame/WordProject/WordProject.csproj",
-  "expectedPackageFiles": [],
-  "logs": []
+  "expectedPackageFiles": [
+    "/Users/sivaprakashs/.nuget/packages/microsoft.extensions.dependencyinjection.abstractions/8.0.0/microsoft.extensions.dependencyinjection.abstractions.8.0.0.nupkg.sha512",
+    "/Users/sivaprakashs/.nuget/packages/microsoft.extensions.logging.abstractions/8.0.0/microsoft.extensions.logging.abstractions.8.0.0.nupkg.sha512",
+    "/Users/sivaprakashs/.nuget/packages/npgsql/8.0.2/npgsql.8.0.2.nupkg.sha512"
+  ],
+  "logs": [
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "message": "Package 'Npgsql' 8.0.2 has a known high severity vulnerability, https://github.com/advisories/GHSA-x9vc-6hfv-hg8c",
+      "projectPath": "/Users/sivaprakashs/Documents/WordGame/WordProject/WordProject.csproj",
+      "warningLevel": 1,
+      "filePath": "/Users/sivaprakashs/Documents/WordGame/WordProject/WordProject.csproj",
+      "libraryId": "Npgsql",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    }
+  ]
 }
